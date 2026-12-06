@@ -149,10 +149,10 @@ def home():
            <a href="{{ url_for('shipping_page') }}" aria-label="Shopping cart">🛒 Shopping cart</a></p>
         <form method="get">
           <label>Type <select name="type"><option value="">All</option>
-            {% for value in tea_types %}<option {% if value == tea_type %}selected{% endif %}>{{ value }}</option>{% endfor %}
+            {% for value in tea_types %}<option value="{{ value }}" {% if value == tea_type %}selected{% endif %}>{{ value }}</option>{% endfor %}
           </select></label>
           <label>Profile <select name="profile"><option value="">All</option>
-            {% for value in profiles %}<option {% if value == profile %}selected{% endif %}>{{ value }}</option>{% endfor %}
+            {% for value in profiles %}<option value="{{ value }}" {% if value == profile %}selected{% endif %}>{{ value }}</option>{% endfor %}
           </select></label>
           <button>Filter</button>
           <a href="{{ url_for('home') }}">Clear filter</a>
@@ -244,15 +244,14 @@ def _render_cart(message=None):
               </li>
             {% endfor %}
           </ul>
+          <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
+
+          <form method="post" action="{{ url_for('checkout') }}">
+            <button type="submit">Checkout</button>
+          </form>
         {% else %}
-          <p>Your cart is empty.</p>
+          <p>Your cart is empty. Your cart has no items.</p>
         {% endif %}
-
-        <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
-
-        <form method="post" action="{{ url_for('checkout') }}">
-          <button type="submit">Checkout</button>
-        </form>
         """,
         items=items,
         subtotal=subtotal,
@@ -291,10 +290,42 @@ def remove_from_cart(tea_id: int):
     return redirect(url_for("cart_page"))
 
 
-@app.post("/checkout")
+@app.route("/checkout", methods=["GET", "POST"])
 def checkout():
-    database.create_order(customer)
-    return redirect(url_for("shipping_page"))
+    if request.method == "POST":
+        order = database.create_order(customer)
+        if order is None:
+            return redirect(url_for("shipping_page"))
+        return redirect(url_for("checkout"))
+
+    order = customer.checkout_order
+    if order is None:
+        return _render_cart()
+
+    items_by_id = {}
+    for tea in order.teas:
+        if tea.tea_id in items_by_id:
+            items_by_id[tea.tea_id]["quantity"] += 1
+        else:
+            items_by_id[tea.tea_id] = {"tea": tea, "quantity": 1}
+
+    items = list(items_by_id.values())
+    subtotal = sum(item["tea"].price * item["quantity"] for item in items)
+
+    return render_template_string(
+        """
+        <h1>Checkout</h1>
+        <p><a href="{{ url_for('shipping_page') }}">Back to cart</a></p>
+        {% if order %}<h2>Order {{ order.order_id }}</h2>{% endif %}
+        {% for item in items %}
+          <p>{{ item.tea.name }} — Quantity: {{ item.quantity }} — ${{ '%.2f'|format(item.tea.price) }} each</p>
+        {% endfor %}
+        <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
+        """,
+        order=order,
+        items=items,
+        subtotal=subtotal,
+    )
 
 
 @app.get("/shipping")
@@ -303,7 +334,10 @@ def shipping_page():
     if order is None or order.shipped:
         order = next((item for item in reversed(customer.orders) if not item.shipped), None)
 
-    teas_to_show = order.teas if order is not None else customer.shopping_cart.teas
+    if order is None:
+        return _render_cart()
+
+    teas_to_show = order.teas
     items_by_id = {}
     for tea in teas_to_show:
         if tea.tea_id in items_by_id:
@@ -313,7 +347,7 @@ def shipping_page():
 
     return render_template_string(
         """
-        <h1>Shipping page</h1><p><a href="{{ url_for('home') }}">Home</a></p>
+        <h1>Shopping cart and order details</h1><p><a href="{{ url_for('home') }}">Home</a></p>
         {% if order %}<h2>Order {{ order.order_id }}</h2>
         {% endif %}
         {% if items %}
@@ -336,5 +370,3 @@ def shipping_unavailable(error):
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-
