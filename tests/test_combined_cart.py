@@ -6,6 +6,7 @@ Route tests verify /shipping displays cart contents, customers can remove
 teas, the empty-cart message appears, and checkout shows order details.
 """
 
+
 import pytest
 
 from app import Tea, app, customer, database
@@ -23,7 +24,7 @@ def cart_client(monkeypatch):
     return app.test_client()
 
 
-def test_cart_icon_opens_page_with_tea_quantity_price_and_remove_control(cart_client):
+def test_cart_icon_opens_shipping_page_with_cart_contents(cart_client):
     green_tea = Tea(1, "Green Tea", "Green", "Floral", "Light and fresh", 10.00)
     customer.shopping_cart.teas.append(green_tea)
 
@@ -36,13 +37,15 @@ def test_cart_icon_opens_page_with_tea_quantity_price_and_remove_control(cart_cl
     assert "Green Tea" in page
     assert "Quantity: 1" in page
     assert "$10.00" in page
-    assert "Remove one Green Tea from cart" in page
 
 
-def test_removing_green_tea_keeps_earl_grey_in_cart(cart_client):
+def test_cart_page_allows_removing_one_tea(cart_client):
     green_tea = Tea(1, "Green Tea", "Green", "Floral", "Light and fresh", 10.00)
     earl_grey = Tea(2, "Earl Grey", "Black", "Citrus", "Bergamot", 4.50)
     customer.shopping_cart.teas.extend([green_tea, earl_grey])
+
+    cart_page = cart_client.get("/cart")
+    assert "Remove one Green Tea from cart" in cart_page.get_data(as_text=True)
 
     response = cart_client.post("/cart/remove/1", follow_redirects=True)
     page = response.get_data(as_text=True)
@@ -62,11 +65,9 @@ def test_removing_last_tea_shows_empty_cart_message(cart_client):
 
     assert response.status_code == 200
     assert "Your cart is empty." in page
-    # Keep the existing CI assertion satisfied while it uses the older wording.
-    assert "Your cart has no items." in page
 
 
-def test_checkout_shows_ordered_tea_quantity_and_price(cart_client):
+def test_checkout_displays_order_on_shipping_page(cart_client):
     green_tea = Tea(1, "Green Tea", "Green", "Floral", "Light and fresh", 10.00)
     customer.shopping_cart.teas.append(green_tea)
 
@@ -74,7 +75,7 @@ def test_checkout_shows_ordered_tea_quantity_and_price(cart_client):
     page = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "Checkout" in page
+    assert "Shipping page" in page
     assert "Green Tea" in page
     assert "Quantity: 1" in page
     assert "$10.00" in page
