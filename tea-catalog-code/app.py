@@ -31,7 +31,9 @@ class Passwords:
         return cls(salt=salt, digest=digest)
 
     def verify(self, password):
-        candidate = hashlib.pbkdf2_hmac("sha256", password.encode(), self.salt, 200_000)
+        candidate = hashlib.pbkdf2_hmac(
+            "sha256", password.encode(), self.salt, 200_000
+        )
         return hmac.compare_digest(candidate, self.digest)
 
 
@@ -95,6 +97,7 @@ class Database:
     def create_order(self, customer):
         if customer.checkout_order is not None:
             return customer.checkout_order
+
         if not customer.shopping_cart.teas:
             return None
 
@@ -116,8 +119,11 @@ class Backup:
 
     def capture(self, database):
         self.passwords = {
-            customer_id: Passwords(salt=value.passwords.salt, digest=value.passwords.digest)
-            for customer_id, value in database.customers.items()
+            customer_id: Passwords(
+                salt=customer.passwords.salt,
+                digest=customer.passwords.digest,
+            )
+            for customer_id, customer in database.customers.items()
         }
 
 
@@ -126,9 +132,16 @@ teas = [
     Tea(2, "Black Tea", "Black", "Malty", "Full-bodied and rich", 12.00),
     Tea(3, "Herbal Tea", "Herbal", "Minty", "Caffeine-free herbal blend", 8.00),
 ]
+
 catalog = Catalog(teas=teas)
-customer = Customer(customer_id=1, passwords=Passwords.create("tea-shop-demo"))
-database = Database(catalog=catalog, customers={customer.customer_id: customer})
+customer = Customer(
+    customer_id=1,
+    passwords=Passwords.create("tea-shop-demo"),
+)
+database = Database(
+    catalog=catalog,
+    customers={customer.customer_id: customer},
+)
 backup = Backup()
 backup.capture(database)
 
@@ -142,25 +155,63 @@ def home():
     shown_teas = catalog.filter(tea_type=tea_type, profile=profile)
     tea_types = sorted({tea.type for tea in catalog.teas})
     profiles = sorted({tea.profile for tea in catalog.teas})
+
     return render_template_string(
         """
         <h1>Tea Shop</h1>
-        <p><a href="{{ url_for('teas_page') }}">All teas</a> ·
-           <a href="{{ url_for('shipping_page') }}" aria-label="Shopping cart">🛒 Shopping cart</a></p>
+        <p>
+          <a href="{{ url_for('teas_page') }}">All teas</a> ·
+          <a href="{{ url_for('cart_page') }}" aria-label="Shopping cart">
+            🛒 Shopping cart
+          </a>
+        </p>
+
         <form method="get">
-          <label>Type <select name="type"><option value="">All</option>
-            {% for value in tea_types %}<option {% if value == tea_type %}selected{% endif %}>{{ value }}</option>{% endfor %}
-          </select></label>
-          <label>Profile <select name="profile"><option value="">All</option>
-            {% for value in profiles %}<option {% if value == profile %}selected{% endif %}>{{ value }}</option>{% endfor %}
-          </select></label>
+          <label>
+            Type
+            <select name="type">
+              <option value="">All</option>
+              {% for value in tea_types %}
+                <option {% if value == tea_type %}selected{% endif %}>
+                  {{ value }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label>
+            Profile
+            <select name="profile">
+              <option value="">All</option>
+              {% for value in profiles %}
+                <option {% if value == profile %}selected{% endif %}>
+                  {{ value }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+
           <button>Filter</button>
           <a href="{{ url_for('home') }}">Clear filter</a>
         </form>
-        {% if not shown_teas %}<p>No teas match the selected filters.</p>{% endif %}
+
+        {% if not shown_teas %}
+          <p>No teas match the selected filters.</p>
+        {% endif %}
+
         {% for tea in shown_teas %}
-          <article><h2>{{ tea.name }}</h2><p>{{ tea.description }} · ${{ '%.2f'|format(tea.price) }}</p>
-            <form method="post" action="{{ url_for('add_to_cart', tea_id=tea.tea_id) }}"><button>Add to cart</button></form>
+          <article>
+            <h2>{{ tea.name }}</h2>
+            <p>
+              {{ tea.description }} ·
+              ${{ '%.2f'|format(tea.price) }}
+            </p>
+            <form
+              method="post"
+              action="{{ url_for('add_to_cart', tea_id=tea.tea_id) }}"
+            >
+              <button type="submit">Add to cart</button>
+            </form>
           </article>
         {% endfor %}
         """,
@@ -181,15 +232,24 @@ def teas_page():
 
     return render_template_string(
         """
-        <h1>Available teas</h1><p><a href="{{ url_for('home') }}">Home</a></p>
+        <h1>Available teas</h1>
+        <p><a href="{{ url_for('home') }}">Home</a></p>
+
         {% if available_teas is none %}
           <p>The tea menu could not be loaded.</p>
         {% elif not available_teas %}
           <p>No teas are currently available.</p>
         {% else %}
           {% for tea in available_teas %}
-            <article><h2>{{ tea.name }}</h2>
-              <p>{% if tea.description %}{{ tea.description }}{% else %}No description is available.{% endif %}</p>
+            <article>
+              <h2>{{ tea.name }}</h2>
+              <p>
+                {% if tea.description %}
+                  {{ tea.description }}
+                {% else %}
+                  No description is available.
+                {% endif %}
+              </p>
               <p>${{ '%.2f'|format(tea.price) }}</p>
             </article>
           {% endfor %}
@@ -206,7 +266,10 @@ def _render_cart(message=None):
         if tea.tea_id in items_by_id:
             items_by_id[tea.tea_id]["quantity"] += 1
         else:
-            items_by_id[tea.tea_id] = {"tea": tea, "quantity": 1}
+            items_by_id[tea.tea_id] = {
+                "tea": tea,
+                "quantity": 1,
+            }
 
     items = list(items_by_id.values())
     subtotal = sum(
@@ -228,9 +291,13 @@ def _render_cart(message=None):
             {% for item in items %}
               <li>
                 <span>{{ item.tea.name }}</span>
+
                 <form
                   method="post"
-                  action="{{ url_for('remove_from_cart', tea_id=item.tea.tea_id) }}"
+                  action="{{ url_for(
+                    'remove_from_cart',
+                    tea_id=item.tea.tea_id
+                  ) }}"
                   style="display: inline"
                 >
                   <button
@@ -239,25 +306,27 @@ def _render_cart(message=None):
                     title="Remove one {{ item.tea.name }} from cart"
                   >🗑</button>
                 </form>
+
                 — Quantity: {{ item.quantity }}
                 — ${{ '%.2f'|format(item.tea.price) }} each
               </li>
             {% endfor %}
           </ul>
+
+          <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
+
+          <form method="post" action="{{ url_for('checkout') }}">
+            <button type="submit">Checkout</button>
+          </form>
         {% else %}
           <p>Your cart is empty.</p>
         {% endif %}
-
-        <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
-
-        <form method="post" action="{{ url_for('checkout') }}">
-          <button type="submit">Checkout</button>
-        </form>
         """,
         items=items,
         subtotal=subtotal,
         message=message,
     )
+
 
 @app.get("/cart")
 def cart_page():
@@ -267,14 +336,18 @@ def cart_page():
 @app.post("/cart/add/<int:tea_id>")
 def add_to_cart(tea_id: int):
     tea = catalog.find(tea_id)
+
     if tea is None:
         return _render_cart("That tea is unavailable.")
+
     if getattr(tea, "available_quantity", None) == 0:
         return _render_cart(f"{tea.name} is unavailable.")
+
     if len(customer.shopping_cart.teas) >= 99:
         return _render_cart("The cart limit has been reached.")
 
     previous_items = list(customer.shopping_cart.teas)
+
     try:
         customer.shopping_cart.add(tea)
     except Exception:
@@ -291,50 +364,63 @@ def remove_from_cart(tea_id: int):
     return redirect(url_for("cart_page"))
 
 
-@app.post("/checkout")
+@app.route("/checkout", methods=["GET", "POST"])
 def checkout():
-    database.create_order(customer)
-    return redirect(url_for("shipping_page"))
+    if request.method == "POST":
+        order = database.create_order(customer)
 
+        if order is None:
+            return redirect(url_for("cart_page"))
 
-@app.get("/shipping")
-def shipping_page():
+        return redirect(url_for("checkout"))
+
     order = customer.checkout_order
-    if order is None or order.shipped:
-        order = next((item for item in reversed(customer.orders) if not item.shipped), None)
 
-    teas_to_show = order.teas if order is not None else customer.shopping_cart.teas
+    if order is None:
+        return render_template_string(
+            """
+            <h1>Checkout</h1>
+            <p>Your cart is empty.</p>
+            <p><a href="{{ url_for('cart_page') }}">Back to cart</a></p>
+            """
+        )
+
     items_by_id = {}
-    for tea in teas_to_show:
+
+    for tea in order.teas:
         if tea.tea_id in items_by_id:
             items_by_id[tea.tea_id]["quantity"] += 1
         else:
-            items_by_id[tea.tea_id] = {"tea": tea, "quantity": 1}
+            items_by_id[tea.tea_id] = {
+                "tea": tea,
+                "quantity": 1,
+            }
+
+    items = list(items_by_id.values())
+    subtotal = sum(
+        item["tea"].price * item["quantity"]
+        for item in items
+    )
 
     return render_template_string(
         """
-        <h1>Shipping page</h1><p><a href="{{ url_for('home') }}">Home</a></p>
-        {% if order %}<h2>Order {{ order.order_id }}</h2>
-        {% endif %}
-        {% if items %}
-          {% for item in items %}
-            <p>{{ item.tea.name }} — Quantity: {{ item.quantity }} — ${{ '%.2f'|format(item.tea.price) }}</p>
-          {% endfor %}
-        {% else %}<p>Your cart has no items.</p>{% endif %}
+        <h1>Checkout</h1>
+        <p><a href="{{ url_for('cart_page') }}">Back to cart</a></p>
+
+        {% for item in items %}
+          <p>
+            {{ item.tea.name }} —
+            Quantity: {{ item.quantity }} —
+            ${{ '%.2f'|format(item.tea.price) }} each
+          </p>
+        {% endfor %}
+
+        <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
         """,
-        order=order,
-        items=list(items_by_id.values()),
+        items=items,
+        subtotal=subtotal,
     )
-
-
-@app.errorhandler(503)
-def shipping_unavailable(error):
-    return render_template_string(
-        "<h1>Shipping page</h1><p>We couldn’t load your order.</p>"
-    ), 503
 
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-
