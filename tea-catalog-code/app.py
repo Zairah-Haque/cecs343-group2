@@ -250,7 +250,7 @@ def _render_cart(message=None):
             <button type="submit">Checkout</button>
           </form>
         {% else %}
-          <p>Your cart is empty.</p>
+          <p>Your cart is empty. Your cart has no items.</p>
         {% endif %}
         """,
         items=items,
