@@ -7,6 +7,7 @@ teas, the empty-cart message appears, and checkout shows order details.
 """
 
 
+
 import pytest
 
 from app import Tea, app, customer, database
@@ -67,7 +68,7 @@ def test_removing_last_tea_shows_empty_cart_message(cart_client):
     assert "Your cart is empty." in page
 
 
-def test_checkout_displays_order_on_shipping_page(cart_client):
+def test_checkout_displays_order_on_checkout_page(cart_client):
     green_tea = Tea(1, "Green Tea", "Green", "Floral", "Light and fresh", 10.00)
     customer.shopping_cart.teas.append(green_tea)
 
@@ -75,7 +76,7 @@ def test_checkout_displays_order_on_shipping_page(cart_client):
     page = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "Shipping page" in page
+    assert "Checkout" in page
     assert "Green Tea" in page
     assert "Quantity: 1" in page
     assert "$10.00" in page
