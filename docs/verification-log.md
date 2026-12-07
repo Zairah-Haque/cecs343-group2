@@ -1,4 +1,33 @@
 
+## PR #155 2026-12-07 @Biltzeebub
+Tool and mode: Claude, Cowork
+Requested: A draft of my M4 contribution report from the merge history and the Verification Log.
+Generated: docs/contributions/Biltzeebub.md: the four sections, about 45 lines.
+Claimed: The report lists every PR I authored and merged, and its Generated and Verified sections match my log entries.
+Verified: I compared the PR list with GitHub's search of merged PRs authored by Biltzeebub (18 results), and the line counts with each PR's Files changed tab. Each Verified line matches a log entry on the date given.
+Not verified: Whether a grader counts the never-committed Issue #13 class-exercise test as generated code that needed reporting. [minor]
+Disposition: Accepted as drafted.
+
+## PR #150 2026-12-07 @Ivanluu005
+Tool and mode: ChatGPT, Work.
+Requested: Prepare my individual contribution report and move Santie0's report into `docs/contributions/`.
+AI use: ChatGPT drafted the 32-line `docs/contributions/Ivanluu005.md`; no code or tests were generated.
+Generated: The report text; PR #150 also renamed Santie0's report from `contributions/` to `docs/contributions/`.
+Claimed: The report lists my merged pull requests and summarizes AI use and verification.
+Verified: Compared the listed pull requests with GitHub's merged history and inspected PR #150's diff; it adds the report and moves Santie0's report. The merged report's description of PR #149 needs correction because #149 renamed `toast.js` without changing its contents.
+Not verified: The report's exact AI-authored line counts for earlier PRs; corrections to its #149 description are not part of merged PR #150.
+Disposition: Merged; correct the #149 description in a follow-up.
+
+## PR #149 2026-12-07 @Ivanluu005
+Tool and mode: ChatGPT, Work (AI-generated content from PR #147 was carried into this change).
+Requested: Bring the contribution report and verification-log update from PR #147 into the branch and move `toast.js` into the app's static directory.
+AI use: The 54-line Santie0 contribution report is recorded as ChatGPT-generated in PR #147; PR #149 itself only moved that report, synced log text, and renamed `toast.js` with 100% similarity.
+Generated: No new code or tests; report/log text from #147 was included.
+Claimed: `toast.js` is at `tea-catalog-code/static/toast.js`, and Santie0's report and the PR #147 log entry are present.
+Verified: PR #149's diff shows the toast file as an unchanged rename and shows the report and log additions.
+Not verified: The report's contents against Santie0's complete PR history; the log text added for #147 repeats other entries.
+Disposition: Merged; AI-generated report content is attributed to PR #147.
+
 ## PR #147 2026-12-06 @Santie0
 Tool and mode: ChatGPT, Work
 Requested: Generate individual contribution report based on requirements on M4 assignment.  
@@ -8,8 +37,17 @@ Verified: Checked if all PRs in the contribution report with the verification lo
 Not verified: If all dates are accurate. [minor]
 Disposition:  Accepted as drafted. 
 
-## PR #144 2026-12-07 @kekoavan
+## PR #148 2026-12-07 @Ivanluu005
+Tool and mode: ChatGPT, Work.
+Requested: Make the cart and shipping pages match the tea shop's main-page styling.
+AI use: ChatGPT drafted the CSS and assisted with the shipping route/template edits.
+Generated: About 487 added lines in `style.css`, plus route/template edits; PR totals 511 additions and 18 deletions, and the exact AI-authored share was not tracked.
+Claimed: The cart and shipping pages use the tea shop's visual style.
+Verified: Reviewed the PR diff; it changes `app.py`, `style.css`, and `templates/shipping.html`. No post-change test or browser result was recorded in the Verification Log.
+Not verified: Responsive behavior and the rendered shipping page after merge; no test result is attached to this PR in the current log.
+Disposition: Merged; AI assistance and the unverified checks are recorded here.
 
+## PR #144 2026-12-07 @kekoavan
 Tool and mode: Claude
 Requested: Customer accounts for Issue #106: sign up, sign in, sign out, an account page and an orders page showing each order's status, with tests for each acceptance criterion.
 Generated: Changes to tea-catalog-code/app.py (account routes, current_customer() helper, Database.create_customer and find_by_email), templates account.html and my_account.html, account links in home.html, static/account.css, tests/test_accounts.py (25 tests), and decision record 0006.
@@ -117,6 +155,26 @@ Generated: A new ## Coverage section above ## Verification debt: total 79%, app.
 Claimed: The numbers come from the CI run on main after PR #90 merged, and the command is the one CI runs.
 Verified: The pytest step of the Actions run on main commit a8e1993 (Python 3.12) printed TOTAL 79% and app.py 75% with 28 tests passed. The command in the README is the same as the pytest step in .github/workflows/ci.yml.
 Not verified: Whether the number changes if more tests merge before the deadline; it is updated if so. Whether the grader wants the total with or without the test files, since the Canvas wording only asks for the number from the last CI run. [minor]
+
+## PR #89 2026-11-22 @Ivanluu005
+Tool and mode: ChatGPT, Work.
+Requested: Add a performance test for the catalog's two-second response target with 100 simultaneous users.
+AI use: ChatGPT drafted the performance test.
+Generated: An 81-line test in `tea-catalog-code/test_catalog_performance.py`.
+Claimed: The test checks that at least 95% of catalog requests return HTTP 200 within two seconds during the test's 100-user waves.
+Verified: In the pytest output shared in chat (date not shown), 27 tests passed and this test failed: 0 of 2,000 requests met the two-second limit.
+Not verified: The cause of the failure, whether the limit is met in a stable CI environment, and whether later changes resolved it.
+Disposition: Merged; the recorded run failed the stated performance threshold.
+
+## PR #83 2026-11-22 @Ivanluu005
+Tool and mode: ChatGPT, Work (code assistance).
+Requested: Refactor shopping-cart rendering for clarity while grouping repeated teas by quantity.
+AI use: ChatGPT assisted with the cart-rendering code; the PR contains 42 additions and 10 deletions, but the exact AI-authored portion was not tracked.
+Generated: Changes to `_render_cart` in `tea-catalog-code/app.py`; no tests were added.
+Claimed: The cart groups repeated copies of a tea and calculates the subtotal by quantity.
+Verified: Inspected the PR diff and confirmed the changes are limited to `app.py`; no test result for this PR was recorded.
+Not verified: Behavior under cart-removal and quantity edge cases.
+Disposition: Merged; AI assistance and missing test evidence are recorded here.
 
 ## PR #90 2026-11-21 @Biltzeebub
 Tool and mode: Claude, Cowork
@@ -235,6 +293,16 @@ Verified: Looked at tasks generated to see if it corresponds with the cirterias 
 Not verified: Whether there are other tasks missing in the table. [minor] 
 Disposition: Accepted as drafted. 
 
+## PR #67 2026-11-18 @Ivanluu005
+Tool and mode: Not recorded.
+Requested: Add the PR #58 record to the Verification Log and correct the log filename's capitalization.
+AI use: Not recorded for PR #67; the entry it added reports ChatGPT use for PR #58, not for PR #67 itself.
+Generated: Eight lines in the verification log; no code or tests.
+Claimed: The log includes a record of the M2 decision-record work in PR #58.
+Verified: The PR diff adds the #58 log entry and changes the log file path; inspected the added text.
+Not verified: Whether the PR #58 activity details and verification claim were complete.
+Disposition: Merged; AI use for this log-edit PR remains unconfirmed.
+
 ## PR #64 2026-11-15 @Biltzeebub
 Tool and mode: Claude, chat
 Requested: README run and test commands, so a fresh Codespace can start the app and run the tests using only the README (M3 requirement).
@@ -259,12 +327,25 @@ Verified: The comparison page showed 2 commits and 2 files changed, both "File r
 Not verified: Whether any other file still refers to the old root paths; I did not search. [minor]
 Disposition: Used the procedure and the PR description as given.
 
-## PR #58 2026 - 11 - 11 @IvanLuu005
-Requested: ChatGPT Work, a list of portions missing from M2
-Generated: List of issues that have not been addressed in M2
-Claimed: All M2 requirements will be fulfilled after completing the fix
-Verified: docs/decisions have been fixed and are up to standard for M2
-Not Verified: Other issues for M2.
+## PR #58 2026-11-11 @Ivanluu005
+Tool and mode: ChatGPT, Work.
+Requested: Identify M2 gaps and rename/add decision records.
+AI use: ChatGPT Work generated the list of M2 gaps; the record does not say whether ChatGPT drafted the decision-record text.
+Generated: A list of M2 areas not yet addressed; PR changes also renamed decision records and added the Tea-details decision record.
+Claimed: The decision-record files were updated for M2.
+Verified: The PR changed the decision files in `docs/decisions/`; the prior log says their placement and format were checked.
+Not verified: Whether the gap list covered every M2 requirement or whether all decision text was reviewed against the team's actual design.
+Disposition: Merged; AI use is now stated explicitly.
+
+## PR #57 2026-11-11 @Ivanluu005
+Tool and mode: Not recorded.
+Requested: Move the Codespaces configuration to `.devcontainer/devcontainer.json`.
+AI use: Not recorded in the PR or existing Verification Log.
+Generated: No file-content changes; the PR is a file move.
+Claimed: Codespaces can find the configuration at the expected path.
+Verified: The diff reports zero additions and deletions and the file is at `.devcontainer/devcontainer.json`.
+Not verified: That a fresh Codespace started successfully; no startup result is recorded here.
+Disposition: Merged; AI use and Codespace startup remain unconfirmed.
 
 ## PR #55 2026 - 11 - 16 @Santie0
 Tool: ChatGPT, Work
@@ -292,6 +373,26 @@ Claimed: A decision that would fix a problem that might occur down the line and 
 Verified: Looked over previous mermaid diagrams to see if new diagram changes files that are on the previous diagram. Checked if mermaid diagram renders. 
 Not verified: Did not check whether the implementation copies every Tea field. And did not verify the estimate about files changed for a future edit. [moderate]
 Disposition: Accepted as drafted.  
+
+## PR #28 2026-10-14 @Ivanluu005
+Tool and mode: ChatGPT, Work (question brainstorming).
+Requested: Add open questions, owners, dates, and defaults for catalog browsing and cart behavior.
+AI use: ChatGPT helped brainstorm the open questions; the exact generated wording and line count were not recorded.
+Generated: Four open-question entries in `docs/requirements.md`.
+Claimed: Each question has a Shop Owner, date, and default.
+Verified: Inspected the PR diff and confirmed it adds the four open-question entries.
+Not verified: Whether the Shop Owner reviewed the questions or approved the defaults.
+Disposition: Merged; AI brainstorming is disclosed, with exact text provenance untracked.
+
+## PR #21 2026-10-07 @Ivanluu005
+Tool and mode: Not recorded.
+Requested: Add specific roles to the requirements' Actors section.
+AI use: Not recorded in the PR or existing Verification Log.
+Generated: No AI-generated code or tests identified; the requirements file adds four actor names.
+Claimed: The requirements list Customer, Shop Owner, Seller, and Logistics.
+Verified: Inspected the PR diff and confirmed those roles were added.
+Not verified: Whether the team approved the final actor list.
+Disposition: Merged; AI use remains unconfirmed.
 
 ## PR #33 2026 - 10 - 26 @Santie0
 Tool: ChatGPT, Work
@@ -346,12 +447,22 @@ Claimed : Test is running and pytest has configured. Has buttons that display "a
 Verified : All displayed buttons can be clicked. 
 Not verified : user can not select an actual tea. [ severe ]
 
-## PR #14 2026-09-23 @IvanLuu005
+## PR #14 2026-09-23 @Ivanluu005
 Requested: ChatGPT Work, A pytest for removing selected tea from cart.
 Generated: 9 lines, one test function
 Claimed: Fails until the tea catalog compiler and primary tea typologies exist.
 Verified: Test runs and passes
 Not Verified: Test execution and integration. [major]
+
+## PR #1 2026-09-09 @Ivanluu005
+Tool and mode: Not recorded.
+Requested: Add the Apache License 2.0 text.
+AI use: Not recorded in the PR or existing Verification Log.
+Generated: No code or tests; the PR adds the license text.
+Claimed: The repository includes the Apache License 2.0.
+Verified: Inspected the PR diff and confirmed it adds a `LICENSE` file headed Apache License, Version 2.0.
+Not verified: Whether the license text was copied from the canonical source or reviewed for the repository's intended licensing.
+Disposition: Merged; AI use remains unconfirmed.
 
 ## Issue #13 (class exercise, no PR) 2026-09-23 @Biltzeebub
 Tool and mode: Claude, Cowork
@@ -361,3 +472,4 @@ Claimed: get_catalog() returns teas ordered by type, then harvest_year, then pri
 Verified: Not run.
 Not verified: whether the test executes at all — app.database and app.catalog don't exist yet, so it may fail on import before ever reaching the assertion. [moderate]
 Disposition: Not committed; the test is not in the repo.
+
