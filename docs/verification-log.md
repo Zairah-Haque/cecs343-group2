@@ -1,3 +1,12 @@
+##PR #140 2026-12-06 @Santie0
+Tool and mode: ChatGPT, Work
+Requested: Add new code to app.py to render new html for shipping and checkout page. And revise the related tests to check the new html. 
+Generated: 21 lines
+Claimed: Added new code to render html for shipping and checkout page. And revised test code to check new html.  
+Verified: Ran CI test and all of them passed. Ran on fresh Codespace and html renders properly. 
+Not verified: If all buttons on new html page works [minor].
+Disposition: Accepted after being approved. 
+
 ## PR #134 2026-12-06 @Biltzeebub
 Tool and mode: Claude, Cowork
 Requested: The figures and wording to update README ## Coverage for v1.0 (M4 Part 1).
@@ -6,6 +15,24 @@ Claimed: The figures match the CI run on main at 447ae8e, and the command is the
 Verified: I opened CI run #204 on main (commit 447ae8e) and read the pytest step's log: 56 passed on Python 3.12.16, TOTAL 91% (825 statements, 76 missed), tea-catalog-code/app.py 97% (173 statements, 6 missed). The command matches the pytest step in .github/workflows/ci.yml. Claude ran the same command locally on Python 3.12 at 447ae8e and got the same figures.
 Not verified: Whether code merged after this PR, before the v1.0 tag, changes the figures. [minor]
 Disposition: Accepted as drafted.
+
+## PR #121 2026-12-06 @Santie0
+Tool and mode: ChatGPT, Work
+Requested: Create roles and what to say for each member on demo day. 
+Generated: 22 lines
+Claimed: Assigned roles for each member and an estimation on how long the presentation will take. 
+Verified: Checked features that will be shown with requirements.md and which member was assigned to each issues. 
+Not verified: If the actual time for presentation will be below or over the estimated time. 
+Disposition: Accepted after being approved. 
+
+##PR #119 2026-12-06 @Santie0
+Tool and mode: ChatGPT, Work
+Requested: Add new code to app.py to render new html homepage, and revise test code to check new html. 
+Generated: 25 lines
+Claimed: Added code to app.py to render html homepage. And added revised test code to test new html homepage. 
+Verified: Ran CI test and all of them passed. Ran on fresh Codespace and html renders properly. 
+Not verified: If all buttons on new html page works [minor]. 
+Disposition: Accepted after being approved. 
 
 ## PR #102 2026-11-22 @Zairah-Haque
 Tool and mode: ChatGPT (Codex), test generation.
