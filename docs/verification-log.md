@@ -1,10 +1,19 @@
-##PR #140 2026-12-06 @Santie0
+## PR #147 2026-12-06 @Santie0
+Tool and mode: ChatGPT, Work
+Requested: Generate individual contribution report based on requirements on M4 assignment.  
+Generated: 54 lines
+Claimed: Created contribution report based from verification logs. 
+Verified: Checked if all PRs in the contribution report with the verification logs and PR history. And I added the PRs that were missing from the report. 
+Not verified: If all dates are accurate. [minor]
+Disposition:  Accepted as drafted. 
+
+## PR #121 2026-12-06 @Santie0
 Tool and mode: ChatGPT, Work
 Requested: Add new code to app.py to render new html for shipping and checkout page. And revise the related tests to check the new html. 
 Generated: 21 lines
 Claimed: Added new code to render html for shipping and checkout page. And revised test code to check new html.  
 Verified: Ran CI test and all of them passed. Ran on fresh Codespace and html renders properly. 
-Not verified: If all buttons on new html page works [minor].
+Not verified: If all buttons on new html page works. [minor]
 Disposition: Accepted after being approved. 
 
 ## PR #134 2026-12-06 @Biltzeebub
@@ -22,7 +31,7 @@ Requested: Create roles and what to say for each member on demo day.
 Generated: 22 lines
 Claimed: Assigned roles for each member and an estimation on how long the presentation will take. 
 Verified: Checked features that will be shown with requirements.md and which member was assigned to each issues. 
-Not verified: If the actual time for presentation will be below or over the estimated time. 
+Not verified: If the actual time for presentation will be below or over the estimated time. [minor]
 Disposition: Accepted after being approved. 
 
 ##PR #119 2026-12-06 @Santie0
