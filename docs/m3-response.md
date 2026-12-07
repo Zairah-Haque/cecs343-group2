@@ -18,15 +18,15 @@
 @ivanluu005
 
 - The cart and shipping visual change in PR #148 has a retrospective Class 13 decision record drafted at docs/decisions/0007-cart-shipping-visual-style.md.
-  
-  #### Estimate vs actual:
-
-  Expected: 
-
-  Actual: It took us about an extra ten hours more to debug and finish everything. 
-
-  Difference: We though it wouldn't be an lengthy fix as we needed to just build the ui/ux of the site, not an additional adjustment to one of our core features. 
 
 @kekoavan
 
 - M3 feedback was not received.
+  
+  #### Estimate vs actual:
+
+  Expected: We expected to take us around 13 hours to finish everything
+
+  Actual: It took us about an extra 18 hours more to debug and finish everything. 
+
+  Difference: We though it wouldn't be an lengthy fix as we needed to just build the ui/ux of the site, not an additional adjustment to one of our core features. 
