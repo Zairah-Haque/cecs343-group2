@@ -7,3 +7,9 @@ Rejected:
 - Cart page being opened after every addition made to the cart because it ruined the user experience as users would continuously have to return to the landing page by  pressing a back button.
 
 Cost: If the decision were reversed it would cost the the pages to once again separated and having the html and app.py would have to be rewritten with two pages in mind, which chnages the structure of the main application code and its tests. 
+
+```mermaid
+flowchart TD
+ cart["Cart page"] -->|POST /checkout| checkout["checkout route in app.py"]
+ checkout -->|creates| order["Order"]
+ checkout -->|GET /checkout| summary["Order summary"]'''
