@@ -5,7 +5,7 @@ import hmac
 import secrets
 from dataclasses import dataclass, field
 
-from flask import Flask, redirect, render_template_string, request, url_for
+from flask import Flask, redirect, render_template, render_template_string, request, url_for
 
 
 @dataclass
@@ -142,35 +142,16 @@ def home():
     shown_teas = catalog.filter(tea_type=tea_type, profile=profile)
     tea_types = sorted({tea.type for tea in catalog.teas})
     profiles = sorted({tea.profile for tea in catalog.teas})
-    return render_template_string(
-        """
-        <h1>Tea Shop</h1>
-        <p><a href="{{ url_for('teas_page') }}">All teas</a> ·
-           <a href="{{ url_for('shipping_page') }}" aria-label="Shopping cart">🛒 Shopping cart</a></p>
-        <form method="get">
-          <label>Type <select name="type"><option value="">All</option>
-            {% for value in tea_types %}<option value="{{ value }}" {% if value == tea_type %}selected{% endif %}>{{ value }}</option>{% endfor %}
-          </select></label>
-          <label>Profile <select name="profile"><option value="">All</option>
-            {% for value in profiles %}<option value="{{ value }}" {% if value == profile %}selected{% endif %}>{{ value }}</option>{% endfor %}
-          </select></label>
-          <button>Filter</button>
-          <a href="{{ url_for('home') }}">Clear filter</a>
-        </form>
-        {% if not shown_teas %}<p>No teas match the selected filters.</p>{% endif %}
-        {% for tea in shown_teas %}
-          <article><h2>{{ tea.name }}</h2><p>{{ tea.description }} · ${{ '%.2f'|format(tea.price) }}</p>
-            <form method="post" action="{{ url_for('add_to_cart', tea_id=tea.tea_id) }}"><button>Add to cart</button></form>
-          </article>
-        {% endfor %}
-        """,
+
+    return render_template(
+        "home.html",
         shown_teas=shown_teas,
         tea_types=tea_types,
         profiles=profiles,
         tea_type=tea_type,
         profile=profile,
+        cart_count=len(customer.shopping_cart.teas),
     )
-
 
 @app.get("/teas")
 def teas_page():
