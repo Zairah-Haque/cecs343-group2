@@ -5,7 +5,7 @@ import hmac
 import secrets
 from dataclasses import dataclass, field
 
-from flask import Flask, redirect, render_template, render_template_string, request, url_for
+from flask import Flask, flash, redirect, render_template, render_template_string, request, url_for
 
 
 @dataclass
@@ -133,6 +133,7 @@ backup = Backup()
 backup.capture(database)
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = secrets.token_hex(32)
 
 
 @app.get("/")
@@ -190,53 +191,14 @@ def _render_cart(message=None):
             items_by_id[tea.tea_id] = {"tea": tea, "quantity": 1}
 
     items = list(items_by_id.values())
-    subtotal = sum(
-        item["tea"].price * item["quantity"]
-        for item in items
-    )
+    subtotal = sum(item["tea"].price * item["quantity"] for item in items)
 
-    return render_template_string(
-        """
-        <h1>Shopping cart</h1>
-        <p><a href="{{ url_for('home') }}">Home</a></p>
-
-        {% if message %}
-          <p role="alert">{{ message }}</p>
-        {% endif %}
-
-        {% if items %}
-          <ul>
-            {% for item in items %}
-              <li>
-                <span>{{ item.tea.name }}</span>
-                <form
-                  method="post"
-                  action="{{ url_for('remove_from_cart', tea_id=item.tea.tea_id) }}"
-                  style="display: inline"
-                >
-                  <button
-                    type="submit"
-                    aria-label="Remove one {{ item.tea.name }} from cart"
-                    title="Remove one {{ item.tea.name }} from cart"
-                  >🗑</button>
-                </form>
-                — Quantity: {{ item.quantity }}
-                — ${{ '%.2f'|format(item.tea.price) }} each
-              </li>
-            {% endfor %}
-          </ul>
-          <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
-
-          <form method="post" action="{{ url_for('checkout') }}">
-            <button type="submit">Checkout</button>
-          </form>
-        {% else %}
-          <p>Your cart is empty. Your cart has no items.</p>
-        {% endif %}
-        """,
+    return render_template(
+        "cart.html",
         items=items,
         subtotal=subtotal,
         message=message,
+        cart_count=len(customer.shopping_cart.teas),
     )
 
 @app.get("/cart")
@@ -262,6 +224,7 @@ def add_to_cart(tea_id: int):
         return _render_cart("The item could not be added.")
 
     customer.checkout_order = None
+    flash(f"{tea.name} added to cart.", "success")
     return redirect(url_for("cart_page"))
 
 
@@ -293,54 +256,43 @@ def checkout():
     items = list(items_by_id.values())
     subtotal = sum(item["tea"].price * item["quantity"] for item in items)
 
-    return render_template_string(
-        """
-        <h1>Checkout</h1>
-        <p><a href="{{ url_for('shipping_page') }}">Back to cart</a></p>
-        {% if order %}<h2>Order {{ order.order_id }}</h2>{% endif %}
-        {% for item in items %}
-          <p>{{ item.tea.name }} — Quantity: {{ item.quantity }} — ${{ '%.2f'|format(item.tea.price) }} each</p>
-        {% endfor %}
-        <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
-        """,
+    return render_template(
+        "checkout.html",
         order=order,
         items=items,
         subtotal=subtotal,
+        cart_count=len(customer.shopping_cart.teas),
     )
-
 
 @app.get("/shipping")
 def shipping_page():
     order = customer.checkout_order
     if order is None or order.shipped:
-        order = next((item for item in reversed(customer.orders) if not item.shipped), None)
+        order = next(
+            (item for item in reversed(customer.orders) if not item.shipped),
+            None,
+        )
 
     if order is None:
         return _render_cart()
 
-    teas_to_show = order.teas
     items_by_id = {}
-    for tea in teas_to_show:
+    for tea in order.teas:
         if tea.tea_id in items_by_id:
             items_by_id[tea.tea_id]["quantity"] += 1
         else:
             items_by_id[tea.tea_id] = {"tea": tea, "quantity": 1}
 
-    return render_template_string(
-        """
-        <h1>Shopping cart and order details</h1><p><a href="{{ url_for('home') }}">Home</a></p>
-        {% if order %}<h2>Order {{ order.order_id }}</h2>
-        {% endif %}
-        {% if items %}
-          {% for item in items %}
-            <p>{{ item.tea.name }} — Quantity: {{ item.quantity }} — ${{ '%.2f'|format(item.tea.price) }}</p>
-          {% endfor %}
-        {% else %}<p>Your cart has no items.</p>{% endif %}
-        """,
-        order=order,
-        items=list(items_by_id.values()),
-    )
+    items = list(items_by_id.values())
+    subtotal = sum(item["tea"].price * item["quantity"] for item in items)
 
+    return render_template(
+        "shipping.html",
+        order=order,
+        items=items,
+        subtotal=subtotal,
+        cart_count=len(customer.shopping_cart.teas),
+    )
 
 @app.errorhandler(503)
 def shipping_unavailable(error):
