@@ -1,0 +1,5 @@
+Decision: We combined the cart and shipping page into one page as it felt too cumbersome to navigate between the two options. There were also minor adjustments when the cart page would pop up(ex. the page does not pop-up right after an item has been added to cart but rather the user has to click on a cart icon). 
+
+Rejected: 
+- Keeping the shipping and cart pages on different pages. Like stated, it was very confusing to navigate the site when we have two pages that function similarly. 
+- Cart page being opened after every addition made to the cart. It ruined the user experience as users would continuously have to return to the landing page by  pressing a back button.
