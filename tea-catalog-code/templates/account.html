@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>{% if mode == "signup" %}Create account{% else %}Sign in{% endif %} | Tea Shop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='account.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="Tea Shop home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>TEA <em>SHOP</em></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+    </nav>
+    <div class="account-links">
+      <a {% if mode == "signin" %}class="active" {% endif %}href="{{ url_for('signin_page') }}">Sign in</a>
+      <a {% if mode == "signup" %}class="active" {% endif %}href="{{ url_for('signup_page') }}">Create account</a>
+    </div>
+  </header>
+
+  <main class="account-page">
+    <section class="account-card">
+      {% if mode == "signup" %}
+        <p class="eyebrow"><span></span> NEW HERE</p>
+        <h1>Create account</h1>
+      {% else %}
+        <p class="eyebrow"><span></span> WELCOME BACK</p>
+        <h1>Sign in</h1>
+      {% endif %}
+
+      <form class="account-form" method="post"
+            action="{% if mode == 'signup' %}{{ url_for('signup') }}{% else %}{{ url_for('signin') }}{% endif %}">
+        {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+        <label>Email
+          <input type="email" name="email" value="{{ email }}" autocomplete="email" required>
+        </label>
+        <label>Password
+          <input type="password" name="password"
+                 autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}"
+                 {% if mode == "signup" %}minlength="8"{% endif %} required>
+        </label>
+        {% if mode == "signup" %}
+          <label>Confirm password
+            <input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="button" type="submit">Create account</button>
+        {% else %}
+          <button class="button" type="submit">Sign in</button>
+        {% endif %}
+      </form>
+
+      {% if mode == "signup" %}
+        <p class="account-switch">Already have an account? <a href="{{ url_for('signin_page') }}">Sign in</a></p>
+      {% else %}
+        <p class="account-switch">New to Tea Shop? <a href="{{ url_for('signup_page') }}">Create an account</a></p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

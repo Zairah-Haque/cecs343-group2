@@ -1,0 +1,32 @@
+/* Account links and sign-in / sign-up pages */
+.account-links { display: flex; align-items: center; gap: 16px; color: #60675d; font-size: 12px; }
+.account-links a:hover { color: var(--green-dark); }
+.account-links form { margin: 0; }
+.signed-in-as { color: var(--muted); }
+.link-button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font-size: 12px; }
+.link-button:hover { color: var(--green-dark); }
+.account-page { display: grid; min-height: calc(100vh - 76px); place-items: center; padding: 60px 22px; background: var(--paper); }
+.account-card { width: min(420px, 100%); padding: 40px 36px; border: 1px solid var(--line); background: var(--paper-light); }
+.account-card h1 { margin: 14px 0 24px; font-family: var(--serif); font-size: 38px; font-weight: 500; letter-spacing: -.04em; }
+.account-form { display: grid; gap: 16px; }
+.account-form label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; }
+.account-form input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: white; color: var(--ink); font: inherit; font-size: 14px; }
+.account-form input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.account-form .button { width: 100%; margin-top: 6px; color: white; background: var(--green-dark); }
+.account-form .button:hover { background: var(--green); }
+.form-error { margin: 0 0 6px; padding: 10px 12px; border-left: 3px solid #a2452f; background: #f6e6df; color: #6e2d1f; font-size: 13px; }
+.account-switch { margin: 22px 0 0; color: var(--muted); font-size: 12px; }
+.account-switch a { color: var(--green); text-decoration: underline; }
+.account-card-wide { width: min(620px, 100%); }
+.account-button { width: 100%; margin-top: 8px; color: white; background: var(--green-dark); }
+.account-button:hover { background: var(--green); }
+.account-note { color: var(--muted); font-size: 14px; }
+.account-details { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; margin: 0 0 22px; font-size: 14px; }
+.account-details dt { color: var(--muted); }
+.account-details dd { margin: 0; }
+.order-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.order-row { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.order-row h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.order-row p { margin: 0; color: var(--muted); font-size: 13px; }
+.order-meta { display: grid; justify-items: end; gap: 6px; font-size: 13px; }
+.order-status { padding: 3px 9px; border: 1px solid var(--green); color: var(--green); font-size: 11px; letter-spacing: .04em; }
