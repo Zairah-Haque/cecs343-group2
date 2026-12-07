@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>{% if view == "orders" %}Your orders{% else %}Your account{% endif %} | Tea Shop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='account.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="Tea Shop home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>TEA <em>SHOP</em></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a {% if view == "overview" %}class="active" {% endif %}href="{{ url_for('account_overview') }}">My account</a>
+      <a {% if view == "orders" %}class="active" {% endif %}href="{{ url_for('account_orders') }}">My orders</a>
+    </nav>
+    <div class="account-links">
+      <span class="signed-in-as">Signed in as {{ signed_in.email }}</span>
+      <form method="post" action="{{ url_for('signout') }}">
+        <button class="link-button" type="submit">Sign out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="account-page">
+    <section class="account-card account-card-wide">
+      {% if view == "orders" %}
+        <p class="eyebrow"><span></span> ORDER HISTORY</p>
+        <h1>Your orders</h1>
+        {% if orders %}
+          <ul class="order-list">
+            {% for order in orders %}
+              <li class="order-row">
+                <div>
+                  <h2>Order {{ order.order_id }}</h2>
+                  <p>{{ order.tea_names|join(", ") }}</p>
+                </div>
+                <div class="order-meta">
+                  <span class="order-status">{{ order.status }}</span>
+                  <span>${{ '%.2f'|format(order.total) }}</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="account-note">You have not placed any orders yet.</p>
+          <a class="button account-button" href="{{ url_for('home') }}#collection">Browse the teas</a>
+        {% endif %}
+      {% else %}
+        <p class="eyebrow"><span></span> YOUR ACCOUNT</p>
+        <h1>Welcome</h1>
+        <dl class="account-details">
+          <dt>Email</dt><dd>{{ signed_in.email }}</dd>
+          <dt>Orders placed</dt><dd>{{ order_count }}</dd>
+        </dl>
+        <a class="button account-button" href="{{ url_for('account_orders') }}">View your orders</a>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
