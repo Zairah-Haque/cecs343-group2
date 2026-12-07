@@ -1,3 +1,13 @@
+## PR #144 2026-12-07 @kekoavan
+
+Tool and mode: Claude
+Requested: Customer accounts for Issue #106: sign up, sign in, sign out, an account page and an orders page showing each order's status, with tests for each acceptance criterion.
+Generated: Changes to tea-catalog-code/app.py (account routes, current_customer() helper, Database.create_customer and find_by_email), templates account.html and my_account.html, account links in home.html, static/account.css, tests/test_accounts.py (25 tests), and decision record 0006.
+Claimed: Each #106 acceptance criterion is met and tested; cart and orders belong to the signed-in customer; passwords are stored only as salted hashes.
+Verified: I ran python -m pytest on the branch: 81 passed. I ran the app locally and checked sign up, sign in, wrong password, duplicate email, sign out, and the orders page. Claude also planted bugs on a scratch copy (cart ignoring the signed-in customer, status always "Shipped", orders page showing every customer's orders, missing blank-email message) and each made a test fail; I did not repeat this myself.
+Not verified: Guests still share one demo cart. Accounts and orders reset when the app restarts. There is no limit on repeated sign-in attempts. Nothing in the app marks an order "Shipped" yet, so that status was only tested by setting it directly. [minor]
+Disposition: Accepted as generated.
+
 ## PR #147 2026-12-06 @Santie0
 Tool and mode: ChatGPT, Work
 Requested: Generate individual contribution report based on requirements on M4 assignment.  
