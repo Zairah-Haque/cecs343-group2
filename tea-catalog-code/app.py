@@ -269,35 +269,40 @@ def checkout():
 @app.get("/shipping")
 def shipping_page():
     order = customer.checkout_order
+
     if order is None or order.shipped:
-        order = next((item for item in reversed(customer.orders) if not item.shipped), None)
+        order = next(
+            (item for item in reversed(customer.orders) if not item.shipped),
+            None,
+        )
 
     if order is None:
         return _render_cart()
 
-    teas_to_show = order.teas
     items_by_id = {}
-    for tea in teas_to_show:
+
+    for tea in order.teas:
         if tea.tea_id in items_by_id:
             items_by_id[tea.tea_id]["quantity"] += 1
         else:
-            items_by_id[tea.tea_id] = {"tea": tea, "quantity": 1}
+            items_by_id[tea.tea_id] = {
+                "tea": tea,
+                "quantity": 1,
+            }
 
-    return render_template_string(
-        """
-        <h1>Shopping cart and order details</h1><p><a href="{{ url_for('home') }}">Home</a></p>
-        {% if order %}<h2>Order {{ order.order_id }}</h2>
-        {% endif %}
-        {% if items %}
-          {% for item in items %}
-            <p>{{ item.tea.name }} — Quantity: {{ item.quantity }} — ${{ '%.2f'|format(item.tea.price) }}</p>
-          {% endfor %}
-        {% else %}<p>Your cart has no items.</p>{% endif %}
-        """,
-        order=order,
-        items=list(items_by_id.values()),
+    items = list(items_by_id.values())
+    subtotal = sum(
+        item["tea"].price * item["quantity"]
+        for item in items
     )
 
+    return render_template(
+        "shipping.html",
+        order=order,
+        items=items,
+        subtotal=subtotal,
+        cart_count=len(customer.shopping_cart.teas),
+    )
 
 @app.errorhandler(503)
 def shipping_unavailable(error):
