@@ -5,7 +5,9 @@
 - checkout-duplicate tests (#102) and log updates were approved : Was not changed as test worked fine as duplicate submissions were not taken and was tested in codespace.
 -  several PRs were one-line docstrings:  I didn't generate the tests for the core-feature, but rather checked over each core feature and made sure it fit all the requirements. The docstrings were the only adjustments that were needed for further clarification as the rest of the code worked just fine.
 
- 
+ @Santie0 
+
+ -M3 feedback was not given. 
   
   
   
