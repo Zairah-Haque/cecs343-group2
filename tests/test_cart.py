@@ -54,7 +54,7 @@ def test_main_path_add_to_cart_shows_tea_with_quantity_one_and_subtotal(cart_cli
     assert response.status_code == 200
     page = response.get_data(as_text=True)
     assert "Jasmine Green Tea" in page
-    assert "Quantity: 1" in page
+    assert '<p class="quantity-label">Quantity <strong>1</strong></p>' in page
     assert "$4.50" in page
     assert "Subtotal: $4.50" in page
     assert len(customer.shopping_cart.teas) == 1
@@ -65,7 +65,7 @@ def test_adding_the_same_tea_twice_shows_quantity_two(cart_client):
     response = cart_client.post("/cart/add/1", follow_redirects=True)
 
     page = response.get_data(as_text=True)
-    assert "Quantity: 2" in page
+    assert '<p class="quantity-label">Quantity <strong>2</strong></p>' in page
     assert "Subtotal: $9.00" in page
 
 
