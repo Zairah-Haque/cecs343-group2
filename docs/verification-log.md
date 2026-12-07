@@ -1,3 +1,12 @@
+## PR #134 2026-12-06 @Biltzeebub
+Tool and mode: Claude, Cowork
+Requested: The figures and wording to update README ## Coverage for v1.0 (M4 Part 1).
+Generated: Updated Coverage lines: total 91%, app.py 97%, from CI run #204 on main at 447ae8e.
+Claimed: The figures match the CI run on main at 447ae8e, and the command is the one CI runs.
+Verified: I opened CI run #204 on main (commit 447ae8e) and read the pytest step's log: 56 passed on Python 3.12.16, TOTAL 91% (825 statements, 76 missed), tea-catalog-code/app.py 97% (173 statements, 6 missed). The command matches the pytest step in .github/workflows/ci.yml. Claude ran the same command locally on Python 3.12 at 447ae8e and got the same figures.
+Not verified: Whether code merged after this PR, before the v1.0 tag, changes the figures. [minor]
+Disposition: Accepted as drafted.
+
 ## PR #102 2026-11-22 @Zairah-Haque
 Tool and mode: ChatGPT (Codex), test generation.
 Requested: Tests for Issue #19, preventing duplicate orders when checkout is submitted repeatedly.
