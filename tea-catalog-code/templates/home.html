@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f2e9">
   <title>Tea Shop | A quieter moment, steeped</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='account.css') }}">
 </head>
 <body>
 
@@ -34,6 +35,18 @@
       <a href="#collection">Our teas</a>
       <a href="#story">Our story</a>
     </nav>
+    <div class="account-links">
+      {% if signed_in %}
+        <a href="{{ url_for('account_overview') }}">My account</a>
+        <span class="signed-in-as">Signed in as {{ signed_in.email }}</span>
+        <form method="post" action="{{ url_for('signout') }}">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('signin_page') }}">Sign in</a>
+        <a href="{{ url_for('signup_page') }}">Create account</a>
+      {% endif %}
+    </div>
     <a class="cart-link" href="{{ url_for('shipping_page') }}" aria-label="Shopping cart, {{ cart_count }} items">
       <span class="cart-label">Cart</span>
       <span class="cart-count">{{ cart_count }}</span>
