@@ -46,9 +46,9 @@ Dependencies keep their own licences: Flask is BSD-3-Clause and pytest is MIT.
 
 ## Coverage
 
-Total coverage: 79% (CI run on main, 2026-11-21). Command: `pytest --cov=. --cov-report=term`
+Total coverage: 91% (CI run #204 on main, commit 447ae8e, 2026-12-06). Command: `pytest --cov=. --cov-report=term`
 
-The total includes the test files. App code alone (`tea-catalog-code/app.py`): 75%.
+The total includes the test files. App code alone (`tea-catalog-code/app.py`): 97%.
 
 ##  Verification debt
 
