@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 from dataclasses import dataclass, field
 
-from flask import Flask, redirect, render_template, render_template_string, request, url_for
+from flask import Flask, redirect, render_template, render_template_string, request, session, url_for
 
 
 @dataclass
@@ -63,6 +64,7 @@ class Customer:
     shopping_cart: ShoppingCart = field(default_factory=ShoppingCart)
     orders: list[Order] = field(default_factory=list)
     checkout_order: Order | None = None
+    email: str = ""
 
 
 @dataclass
@@ -87,6 +89,28 @@ class Database:
     customers: dict[int, Customer] = field(default_factory=dict)
     orders: dict[int, Order] = field(default_factory=dict)
     next_order_id: int = 1
+
+    def find_by_email(self, email):
+        """Return the customer with this email, or None."""
+        email = email.strip().lower()
+        return next(
+            (customer for customer in self.customers.values() if email and customer.email == email),
+            None,
+        )
+
+    def create_customer(self, email, password):
+        """Create and store a customer. The password is kept only as a salted hash."""
+        email = email.strip().lower()
+        if self.find_by_email(email) is not None:
+            raise ValueError("That email is already registered. You can sign in instead.")
+        customer_id = max(self.customers, default=0) + 1
+        new_customer = Customer(
+            customer_id=customer_id,
+            passwords=Passwords.create(password),
+            email=email,
+        )
+        self.customers[customer_id] = new_customer
+        return new_customer
 
     def get_teas(self):
         """Return the teas currently listed in the catalog."""
@@ -133,6 +157,115 @@ backup = Backup()
 backup.capture(database)
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(16)
+
+MIN_PASSWORD_LENGTH = 8
+
+
+def signed_in_customer():
+    """Return the customer signed in on this browser, or None."""
+    return database.customers.get(session.get("customer_id"))
+
+
+def current_customer():
+    """Return the signed-in customer, or the shared demo customer for guests."""
+    return signed_in_customer() or customer
+
+
+@app.context_processor
+def add_signed_in_customer():
+    return {"signed_in": signed_in_customer()}
+
+
+def account_page(mode, error=None, email="", status=200):
+    return render_template("account.html", mode=mode, error=error, email=email), status
+
+
+@app.get("/signup")
+def signup_page():
+    return account_page("signup")
+
+
+@app.post("/signup")
+def signup():
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    confirm = request.form.get("confirm_password", "")
+
+    if not email:
+        return account_page("signup", "Email is required.", email, 400)
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return account_page("signup", "Enter a valid email address.", email, 400)
+    if not password:
+        return account_page("signup", "Password is required.", email, 400)
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return account_page(
+            "signup", f"Password must be at least {MIN_PASSWORD_LENGTH} characters.", email, 400
+        )
+    if password != confirm:
+        return account_page("signup", "Passwords do not match.", email, 400)
+    try:
+        new_customer = database.create_customer(email, password)
+    except ValueError as error:
+        return account_page("signup", str(error), email, 400)
+
+    backup.capture(database)
+    session.clear()
+    session["customer_id"] = new_customer.customer_id
+    return redirect(url_for("account_overview"))
+
+
+@app.get("/signin")
+def signin_page():
+    return account_page("signin")
+
+
+@app.post("/signin")
+def signin():
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    if not email or not password:
+        return account_page("signin", "Enter your email and password.", email, 400)
+    found = database.find_by_email(email)
+
+    if found is None or not found.passwords.verify(password):
+        return account_page("signin", "Incorrect email or password.", email, 401)
+
+    session.clear()
+    session["customer_id"] = found.customer_id
+    return redirect(url_for("account_overview"))
+
+
+@app.post("/signout")
+def signout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
+def order_summary(order):
+    return {
+        "order_id": order.order_id,
+        "tea_names": [tea.name for tea in order.teas],
+        "total": sum(tea.price for tea in order.teas),
+        "status": "Shipped" if order.shipped else "Not shipped yet",
+    }
+
+
+@app.get("/account")
+def account_overview():
+    signed_in = signed_in_customer()
+    if signed_in is None:
+        return redirect(url_for("signin_page"))
+    return render_template("my_account.html", view="overview", order_count=len(signed_in.orders))
+
+
+@app.get("/account/orders")
+def account_orders():
+    signed_in = signed_in_customer()
+    if signed_in is None:
+        return redirect(url_for("signin_page"))
+    orders = [order_summary(order) for order in reversed(signed_in.orders)]
+    return render_template("my_account.html", view="orders", orders=orders)
 
 
 @app.get("/")
@@ -142,6 +275,7 @@ def home():
     shown_teas = catalog.filter(tea_type=tea_type, profile=profile)
     tea_types = sorted({tea.type for tea in catalog.teas})
     profiles = sorted({tea.profile for tea in catalog.teas})
+    customer = current_customer()
 
     return render_template(
         "home.html",
@@ -181,6 +315,7 @@ def teas_page():
 
 
 def _render_cart(message=None):
+    customer = current_customer()
     items_by_id = {}
 
     for tea in customer.shopping_cart.teas:
@@ -210,6 +345,7 @@ def cart_page():
 
 @app.post("/cart/add/<int:tea_id>")
 def add_to_cart(tea_id: int):
+    customer = current_customer()
     tea = catalog.find(tea_id)
     if tea is None:
         return _render_cart("That tea is unavailable.")
@@ -231,12 +367,14 @@ def add_to_cart(tea_id: int):
 
 @app.post("/cart/remove/<int:tea_id>")
 def remove_from_cart(tea_id: int):
+    customer = current_customer()
     customer.shopping_cart.remove(tea_id)
     return redirect(url_for("cart_page"))
 
 
 @app.route("/checkout", methods=["GET", "POST"])
 def checkout():
+    customer = current_customer()
     if request.method == "POST":
         order = database.create_order(customer)
         if order is None:
@@ -268,6 +406,7 @@ def checkout():
 
 @app.get("/shipping")
 def shipping_page():
+    customer = current_customer()
     order = customer.checkout_order
     if order is None or order.shipped:
         order = next((item for item in reversed(customer.orders) if not item.shipped), None)
