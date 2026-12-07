@@ -19,9 +19,4 @@ The repository has five functional features, matching the five members. This run
 
 During Michael’s catalog-filter segment, choose **Green** for type and **Malty** for profile. The repository’s seeded teas have no tea with that combination, so the page should show **“No teas match those filters. Try another combination.”** This demonstrates the missing-data/no-results path in feature #13. Click **Clear** afterward so the catalog is ready for the cart demo.
 
-## Handoff and timing notes
 
-- Each feature’s builder should operate that feature. Other members can speak the brief transition, but the builder should drive the demo.
-- Start with the Codespace already running at `v1.0`; do not spend presentation time installing dependencies.
-- Keep one tea in the cart after the remove demo so the final checkout and order view can run without resetting the app.
-- Payment processing and delivery tracking are not included in these five feature demos.
