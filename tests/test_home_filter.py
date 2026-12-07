@@ -49,9 +49,9 @@ def test_filter_with_no_match_returns_empty_list():
 def test_main_page_lists_every_tea_and_both_filters(monkeypatch):
     page = _page(monkeypatch, "/")
 
-    assert page.count("<article>") == 4
+    assert page.count('<article class="product-card">') == 4
     for name in ("Green Tea", "Mint Green Tea", "Black Tea", "Herbal Tea"):
-        assert name in page
+        assert f"<h3>{name}</h3>" in page
     assert 'name="type"' in page
     assert 'name="profile"' in page
     for value in ("Green", "Black", "Herbal", "Floral", "Malty", "Minty"):
@@ -61,38 +61,38 @@ def test_main_page_lists_every_tea_and_both_filters(monkeypatch):
 def test_type_filter_shows_only_teas_of_that_type(monkeypatch):
     page = _page(monkeypatch, "/?type=Green")
 
-    assert page.count("<article>") == 2
-    assert "<h2>Green Tea</h2>" in page
-    assert "<h2>Mint Green Tea</h2>" in page
-    assert "<h2>Black Tea</h2>" not in page
-    assert "<h2>Herbal Tea</h2>" not in page
+    assert page.count('<article class="product-card">') == 2
+    assert "<h3>Green Tea</h3>" in page
+    assert "<h3>Mint Green Tea</h3>" in page
+    assert "<h3>Black Tea</h3>" not in page
+    assert "<h3>Herbal Tea</h3>" not in page
 
 
 def test_profile_filter_shows_only_teas_with_that_profile(monkeypatch):
     page = _page(monkeypatch, "/?profile=Malty")
 
-    assert page.count("<article>") == 1
-    assert "<h2>Black Tea</h2>" in page
+    assert page.count('<article class="product-card">') == 1
+    assert "<h3>Black Tea</h3>" in page
 
 
 def test_type_and_profile_filter_shows_only_teas_matching_both(monkeypatch):
     page = _page(monkeypatch, "/?type=Green&profile=Minty")
 
-    assert page.count("<article>") == 1
-    assert "<h2>Mint Green Tea</h2>" in page
-    assert "<h2>Green Tea</h2>" not in page
+    assert page.count('<article class="product-card">') == 1
+    assert "<h3>Mint Green Tea</h3>" in page
+    assert "<h3>Green Tea</h3>" not in page
 
 
 def test_filter_without_match_shows_message_and_no_tea_cards(monkeypatch):
     page = _page(monkeypatch, "/?type=Green&profile=Malty")
 
-    assert "No teas match the selected filters." in page
-    assert "<article>" not in page
+    assert "No teas match those filters. Try another combination." in page
+    assert '<article class="product-card">' not in page
 
 
 def test_clear_filter_link_returns_to_the_unfiltered_page(monkeypatch):
     filtered = _page(monkeypatch, "/?type=Green")
-    assert 'href="/">Clear filter</a>' in filtered
+    assert '<a class="clear-filter" href="/">Clear</a>' in filtered
 
     cleared = _page(monkeypatch, "/")
-    assert cleared.count("<article>") == 4
+    assert cleared.count('<article class="product-card">') == 4
