@@ -1,5 +1,5 @@
 """
-Issue 109:Combining cart and shipping pages combined. 
+Issue 109:Combining cart and shipping pages combined.
 Route-level tests for the combined shopping cart and checkout page.
 
 Route tests verify /shipping displays cart contents, customers can remove
@@ -36,7 +36,7 @@ def test_cart_icon_opens_shipping_page_with_cart_contents(cart_client):
     assert b'href="/shipping"' in home.data
     assert response.status_code == 200
     assert "Green Tea" in page
-    assert "Quantity: 1" in page
+    assert '<p class="quantity-label">Quantity <strong>1</strong></p>' in page
     assert "$10.00" in page
 
 
@@ -78,5 +78,5 @@ def test_checkout_displays_order_on_checkout_page(cart_client):
     assert response.status_code == 200
     assert "Checkout" in page
     assert "Green Tea" in page
-    assert "Quantity: 1" in page
+    assert '<p class="quantity-label">Quantity <strong>1</strong></p>' in page
     assert "$10.00" in page

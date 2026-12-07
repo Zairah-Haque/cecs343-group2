@@ -195,48 +195,12 @@ def _render_cart(message=None):
         for item in items
     )
 
-    return render_template_string(
-        """
-        <h1>Shopping cart</h1>
-        <p><a href="{{ url_for('home') }}">Home</a></p>
-
-        {% if message %}
-          <p role="alert">{{ message }}</p>
-        {% endif %}
-
-        {% if items %}
-          <ul>
-            {% for item in items %}
-              <li>
-                <span>{{ item.tea.name }}</span>
-                <form
-                  method="post"
-                  action="{{ url_for('remove_from_cart', tea_id=item.tea.tea_id) }}"
-                  style="display: inline"
-                >
-                  <button
-                    type="submit"
-                    aria-label="Remove one {{ item.tea.name }} from cart"
-                    title="Remove one {{ item.tea.name }} from cart"
-                  >🗑</button>
-                </form>
-                — Quantity: {{ item.quantity }}
-                — ${{ '%.2f'|format(item.tea.price) }} each
-              </li>
-            {% endfor %}
-          </ul>
-          <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
-
-          <form method="post" action="{{ url_for('checkout') }}">
-            <button type="submit">Checkout</button>
-          </form>
-        {% else %}
-          <p>Your cart is empty. Your cart has no items.</p>
-        {% endif %}
-        """,
+    return render_template(
+        "cart.html",
         items=items,
         subtotal=subtotal,
         message=message,
+        cart_count=len(customer.shopping_cart.teas),
     )
 
 @app.get("/cart")
@@ -293,19 +257,12 @@ def checkout():
     items = list(items_by_id.values())
     subtotal = sum(item["tea"].price * item["quantity"] for item in items)
 
-    return render_template_string(
-        """
-        <h1>Checkout</h1>
-        <p><a href="{{ url_for('shipping_page') }}">Back to cart</a></p>
-        {% if order %}<h2>Order {{ order.order_id }}</h2>{% endif %}
-        {% for item in items %}
-          <p>{{ item.tea.name }} — Quantity: {{ item.quantity }} — ${{ '%.2f'|format(item.tea.price) }} each</p>
-        {% endfor %}
-        <p>Subtotal: ${{ '%.2f'|format(subtotal) }}</p>
-        """,
+    return render_template(
+        "checkout.html",
         order=order,
         items=items,
         subtotal=subtotal,
+        cart_count=len(customer.shopping_cart.teas),
     )
 
 
