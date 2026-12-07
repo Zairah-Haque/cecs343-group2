@@ -120,6 +120,14 @@ Verified: Both generated tests passed.
 Not verified: Simultaneous requests weren’t tested. The check-and-create logic may still allow duplicates if requests overlap. No fixed-clock fixture is needed because the code does not use time.[minor]
 Disposition: Accepted for sequential repeated submissions; simultaneous submissions remain unverified.
 
+## PR #136 2026-12-06 @Biltzeebub
+Tool and mode: Claude, Cowork
+Requested: The Verification Log entry for PR #134, and the title and description for PR #136.
+Generated: The 8-line #134 entry in docs/verification-log.md, and the PR #136 title and description.
+Claimed: The #134 entry has all seven fields, and its figures match CI run #204.
+Verified: I compared the entry's figures with the pytest step of CI run #204 (TOTAL 91%, app.py 97%) and checked on the compare page that Files changed listed only docs/verification-log.md, with the new entry above the #102 entry.
+Not verified: Whether the #134 entry should have been in #134 itself; it was added after that merge. [minor]
+Disposition: Accepted as drafted. This entry was added after the merge, in PR #143.
 
 ## PR #101 2026-11-22 @kekoavan
 Tool and mode: Claude
