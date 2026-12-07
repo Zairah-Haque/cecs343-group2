@@ -56,7 +56,10 @@ def test_main_path_add_to_cart_shows_tea_with_quantity_one_and_subtotal(cart_cli
     assert "Jasmine Green Tea" in page
     assert '<p class="quantity-label">Quantity <strong>1</strong></p>' in page
     assert "$4.50" in page
-    assert "Subtotal: $4.50" in page
+    assert (
+        '<div class="summary-total"><span>Subtotal</span>'
+        "<strong>$4.50</strong></div>"
+    ) in page
     assert len(customer.shopping_cart.teas) == 1
 
 
@@ -66,7 +69,10 @@ def test_adding_the_same_tea_twice_shows_quantity_two(cart_client):
 
     page = response.get_data(as_text=True)
     assert '<p class="quantity-label">Quantity <strong>2</strong></p>' in page
-    assert "Subtotal: $9.00" in page
+    assert (
+        '<div class="summary-total"><span>Subtotal</span>'
+        "<strong>$9.00</strong></div>"
+    ) in page
 
 
 def test_unavailable_tea_shows_message_and_cart_stays_empty(cart_client, monkeypatch):
