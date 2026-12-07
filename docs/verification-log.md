@@ -1,3 +1,13 @@
+
+## PR #147 2026-12-06 @Santie0
+Tool and mode: ChatGPT, Work
+Requested: Generate individual contribution report based on requirements on M4 assignment.  
+Generated: 54 lines
+Claimed: Created contribution report based from verification logs. 
+Verified: Checked if all PRs in the contribution report with the verification logs and PR history. And I added the PRs that were missing from the report. 
+Not verified: If all dates are accurate. [minor]
+Disposition:  Accepted as drafted. 
+
 ## PR #144 2026-12-07 @kekoavan
 
 Tool and mode: Claude
@@ -8,14 +18,6 @@ Verified: I ran python -m pytest on the branch: 81 passed. I ran the app locally
 Not verified: Guests still share one demo cart. Accounts and orders reset when the app restarts. There is no limit on repeated sign-in attempts. Nothing in the app marks an order "Shipped" yet, so that status was only tested by setting it directly. [minor]
 Disposition: Accepted as generated.
 
-## PR #147 2026-12-06 @Santie0
-Tool and mode: ChatGPT, Work
-Requested: Generate individual contribution report based on requirements on M4 assignment.  
-Generated: 54 lines
-Claimed: Created contribution report based from verification logs. 
-Verified: Checked if all PRs in the contribution report with the verification logs and PR history. And I added the PRs that were missing from the report. 
-Not verified: If all dates are accurate. [minor]
-Disposition:  Accepted as drafted. 
 
 ## PR #121 2026-12-06 @Santie0
 Tool and mode: ChatGPT, Work
@@ -35,6 +37,15 @@ Verified: I opened CI run #204 on main (commit 447ae8e) and read the pytest step
 Not verified: Whether code merged after this PR, before the v1.0 tag, changes the figures. [minor]
 Disposition: Accepted as drafted.
 
+## PR #122 2026-12-06 @Zairah-Haque
+Tool and mode: ChatGPT, Work
+Requested: Add code in app.py to render the new shipping and checkout HTML pages, and revise the related tests to check the rendered pages.
+Generated: 21 lines of code and revised tests for the new HTML.
+Claimed: The application renders the new shipping and checkout pages, and the tests check their rendered output.
+Verified: The CI tests passed, and the pages rendered properly in a fresh Codespace.
+Not verified: Whether all buttons on the new pages work. [minor]
+Disposition: Accepted after approval.
+
 ## PR #121 2026-12-06 @Santie0
 Tool and mode: ChatGPT, Work
 Requested: Create roles and what to say for each member on demo day. 
@@ -52,6 +63,15 @@ Claimed: Added code to app.py to render html homepage. And added revised test co
 Verified: Ran CI test and all of them passed. Ran on fresh Codespace and html renders properly. 
 Not verified: If all buttons on new html page works [minor]. 
 Disposition: Accepted after being approved. 
+
+## PR #111 2026-12-06 @Zairah-Haque
+Tool and mode: ChatGPT, Work
+Requested: Combine the cart and shipping pages into one tab.
+Generated: AI-assisted changes to app.py. The PR diff shows 48 lines added and 16 removed; I did not separate the AI-written lines from other edits.
+Claimed: The cart and shipping information appear together on one page.
+Verified: GitHub shows the PR was approved and its check passed (1/1).
+Not verified: Whether every cart and shipping interaction works beyond the checks shown in GitHub. [minor]
+Disposition: Accepted after approval.
 
 ## PR #102 2026-11-22 @Zairah-Haque
 Tool and mode: ChatGPT (Codex), test generation.
