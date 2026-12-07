@@ -142,7 +142,10 @@ def test_removing_a_tea_reduces_its_quantity_by_one(remove_cart_client):
     assert response.status_code == 200
     assert "Jasmine Green Tea" in page
     assert '<p class="quantity-label">Quantity <strong>1</strong></p>' in page
-    assert "Subtotal: $4.50" in page
+    assert (
+        '<div class="summary-total"><span>Subtotal</span>'
+        "<strong>$4.50</strong></div>"
+    ) in page
     assert customer.shopping_cart.teas == [catalog.teas[0]]
 
 
