@@ -9,9 +9,11 @@
 
  -M3 feedback was not given. 
   
-  
-  
-  
+ @Biltzeebub
+
+- Tests for #13 and #10, the CHANGELOG and the coverage report were approved: Kept as approved; the coverage report was updated for v1.0 in PR #134, with its Verification Log entry in PR #136.
+- Team points lost for rare review comments: Partly changed: my reviews on #103, #104, #105, #131 and #137 were approvals without inline comments; on PR #<<M3 RESPONSE PR>> I left inline comments before approving.
+- Team points lost for seven unlogged AI PRs: Every AI-assisted PR I authored has a Verification Log entry; the one I had missed, #136, got its entry in PR #<<M3 RESPONSE PR>>.
   
   
   
